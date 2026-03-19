@@ -9,6 +9,7 @@ export async function action({ request }: Route.ActionArgs) {
   const emailRaw = formData.get("email");
   const passwordRaw = formData.get("password");
   const usernameRaw = formData.get("username");
+<<<<<<< HEAD
 
   if (
     typeof emailRaw !== "string" ||
@@ -25,11 +26,33 @@ export async function action({ request }: Route.ActionArgs) {
   if (!email || !password || !username) {
     return data({ error: "All fields are required" }, { status: 400 });
   }
+=======
+>>>>>>> 184f5a7 (auth fix)
 
+  if (
+    typeof emailRaw !== "string" ||
+    typeof passwordRaw !== "string" ||
+    typeof usernameRaw !== "string"
+  ) {
+    return data({ error: "Invalid form submission" }, { status: 400 });
+  }
+
+  const email = emailRaw.trim().toLowerCase();
+  const password = passwordRaw.trim();
+  const username = usernameRaw.trim();
+
+  if (!email || !password || !username) {
+    return data({ error: "All fields are required" }, { status: 400 });
+  }
   try {
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
       return data({ error: "Email already in use" }, { status: 400 });
+    }
+
+    const existingUsername = await User.findOne({ username });
+    if (existingUsername) {
+      return data({ error: "Username already in use" }, { status: 400 });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -58,15 +81,28 @@ export default function Register({ actionData }: Route.ComponentProps) {
       <Form method="post">
         <div>
           <label htmlFor="username">Name</label>
-          <input type="text" name="username" placeholder="Username" required />
+          <input
+            id="username"
+            type="text"
+            name="username"
+            placeholder="Username"
+            required
+          />
         </div>
         <div>
           <label htmlFor="email">Email</label>
-          <input type="email" name="email" placeholder="Email" required />
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+          />
         </div>
         <div>
           <label htmlFor="password">Password</label>
           <input
+            id="password"
             type="password"
             name="password"
             placeholder="Password"

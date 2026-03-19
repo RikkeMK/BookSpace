@@ -7,10 +7,10 @@ export const authenticator = new Authenticator<{ _id: string }>();
 
 authenticator.use(
   new FormStrategy(async ({ form }) => {
-    const email = form.get("email");
+    const emailRaw = form.get("email");
     const password = form.get("password");
 
-    if (!email || typeof email !== "string" || !email.trim()) {
+    if (!emailRaw || typeof emailRaw !== "string" || !emailRaw.trim()) {
       throw new Error("Email is required");
     }
 
@@ -18,6 +18,7 @@ authenticator.use(
       throw new Error("Password is required");
     }
 
+    const email = emailRaw.trim().toLowerCase();
     const user = await User.findOne({ email });
     if (!user) {
       throw new Error("Invalid email or password");

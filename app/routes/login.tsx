@@ -31,9 +31,16 @@ export default function Login({ actionData }: Route.ComponentProps) {
       <h1>Welcome, Log in to continue</h1>
       <Form method="post">
         <label htmlFor="email">Email</label>
-        <input type="email" name="email" placeholder="Email" required />
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Email"
+          required
+        />
         <label htmlFor="password">Password</label>
         <input
+          id="password"
           type="password"
           name="password"
           placeholder="Password"
