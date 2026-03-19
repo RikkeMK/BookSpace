@@ -11,10 +11,10 @@ export default function connectDb() {
       "Mongoose: Re-using existing connection (readyState: %d",
       readyState,
     );
-    return;
+    return Promise.resolve();
   }
 
-  mongoose.connection.on("error", (error) => {
+  mongoose.connection.on("error", (error: any) => {
     console.error("Mongoose: error %s", error);
   });
 
@@ -27,7 +27,7 @@ export default function connectDb() {
   if (!process.env.MONGO_URL) {
     throw new Error("MONGO_URL environment variable is not defined");
   }
-  mongoose.connect(process.env.MONGO_URL).catch((error) => {
+  return mongoose.connect(process.env.MONGO_URL).catch((error: any) => {
     console.error(error);
   });
 }

@@ -1,0 +1,99 @@
+import User from "~/db/models/User";
+import type { Route } from "./+types/register";
+import { data, Form, redirect } from "react-router";
+import bcrypt from "bcryptjs";
+import { sessionStorage } from "~/db/session.server";
+
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const emailRaw = formData.get("email");
+  const passwordRaw = formData.get("password");
+  const usernameRaw = formData.get("username");
+
+  if (
+    typeof emailRaw !== "string" ||
+    typeof passwordRaw !== "string" ||
+    typeof usernameRaw !== "string"
+  ) {
+    return data({ error: "Invalid form submission" }, { status: 400 });
+  }
+
+  const email = emailRaw.trim().toLowerCase();
+  const password = passwordRaw.trim();
+  const username = usernameRaw.trim();
+
+  if (!email || !password || !username) {
+    return data({ error: "All fields are required" }, { status: 400 });
+  }
+  try {
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      return data({ error: "Email already in use" }, { status: 400 });
+    }
+
+    const existingUsername = await User.findOne({ username });
+    if (existingUsername) {
+      return data({ error: "Username already in use" }, { status: 400 });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      email,
+      password: hashedPassword,
+      username,
+    });
+
+    const session = await sessionStorage.getSession(
+      request.headers.get("cookie"),
+    );
+    session.set("user", { _id: user._id.toString() });
+    return redirect("/", {
+      headers: { "Set-Cookie": await sessionStorage.commitSession(session) },
+    });
+  } catch (error) {
+    return data({ error: "Registration failed" }, { status: 500 });
+  }
+}
+
+export default function Register({ actionData }: Route.ComponentProps) {
+  return (
+    <div>
+      <h1>Welcome, Sign Up to continue</h1>
+      <Form method="post">
+        <div>
+          <label htmlFor="username">Name</label>
+          <input
+            id="username"
+            type="text"
+            name="username"
+            placeholder="Username"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+        </div>
+        {actionData?.error && <p>{actionData.error}</p>}
+
+        <button type="submit">Sign Up</button>
+      </Form>
+    </div>
+  );
+}
