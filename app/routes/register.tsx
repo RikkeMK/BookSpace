@@ -6,9 +6,25 @@ import { sessionStorage } from "~/db/session.server";
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-  const username = formData.get("username") as string;
+  const emailRaw = formData.get("email");
+  const passwordRaw = formData.get("password");
+  const usernameRaw = formData.get("username");
+
+  if (
+    typeof emailRaw !== "string" ||
+    typeof passwordRaw !== "string" ||
+    typeof usernameRaw !== "string"
+  ) {
+    return data({ error: "Invalid form submission" }, { status: 400 });
+  }
+
+  const email = emailRaw.trim().toLowerCase();
+  const password = passwordRaw.trim();
+  const username = usernameRaw.trim();
+
+  if (!email || !password || !username) {
+    return data({ error: "All fields are required" }, { status: 400 });
+  }
 
   try {
     const existingUser = await User.findOne({ email });
