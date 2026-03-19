@@ -47,7 +47,7 @@ export async function action({ request }: Route.ActionArgs) {
       headers: { "Set-Cookie": await sessionStorage.commitSession(session) },
     });
   } catch (error) {
-    return data({ error: "Registration failed" }, { status: 400 });
+    return data({ error: "Registration failed" }, { status: 500 });
   }
 }
 
