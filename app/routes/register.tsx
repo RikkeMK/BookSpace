@@ -9,25 +9,6 @@ export async function action({ request }: Route.ActionArgs) {
   const emailRaw = formData.get("email");
   const passwordRaw = formData.get("password");
   const usernameRaw = formData.get("username");
-<<<<<<< HEAD
-
-  if (
-    typeof emailRaw !== "string" ||
-    typeof passwordRaw !== "string" ||
-    typeof usernameRaw !== "string"
-  ) {
-    return data({ error: "Invalid form submission" }, { status: 400 });
-  }
-
-  const email = emailRaw.trim().toLowerCase();
-  const password = passwordRaw.trim();
-  const username = usernameRaw.trim();
-
-  if (!email || !password || !username) {
-    return data({ error: "All fields are required" }, { status: 400 });
-  }
-=======
->>>>>>> 184f5a7 (auth fix)
 
   if (
     typeof emailRaw !== "string" ||
