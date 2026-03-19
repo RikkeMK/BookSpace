@@ -2,14 +2,8 @@ import { data, Form, redirect } from "react-router";
 import type { Route } from "./+types/login";
 import { authenticator } from "~/db/auth.server";
 import { sessionStorage } from "~/db/session.server";
-import connectDb from "~/db/database.server";
-
-export async function loader() {
-  return null;
-}
 
 export async function action({ request }: Route.ActionArgs) {
-  await connectDb();
   try {
     const user = await authenticator.authenticate("form", request);
     if (!user) {
