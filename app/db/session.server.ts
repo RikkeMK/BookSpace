@@ -1,12 +1,18 @@
 import { createCookieSessionStorage } from "react-router";
 
+const cookieSecret = process.env.COOKIE_SECRET;
+
+if (!cookieSecret) {
+  throw new Error("COOKIE_SECRET environment variable must be set");
+}
+
 export const sessionStorage = createCookieSessionStorage({
   cookie: {
     name: "_session",
     sameSite: "lax",
     path: "/",
     httpOnly: true,
-    secrets: [process.env.COOKIE_SECRET ?? "s3cr3t"],
+    secrets: [cookieSecret],
     secure: process.env.NODE_ENV === "production",
   },
 });
