@@ -2,6 +2,7 @@ import Book from "~/db/models/Book";
 import type { Route } from "./+types/search";
 import { useLoaderData } from "react-router";
 import SearchBar from "~/components/SearchBar";
+import ToggleTabs from "~/components/ToggleTabs";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -26,29 +27,40 @@ export async function loader({ request }: Route.LoaderArgs) {
     filter.genres = genre;
   }
 
+  const tab = url.searchParams.get("tab") ?? "genres";
+
   const books = await Book.find(filter).limit(50).lean();
-  return { books, search, genre };
+  return { books, search, genre, tab };
 }
 
 export default function Search() {
-  const { books, search, genre } = useLoaderData<typeof loader>();
+  const { books, search, genre, tab } = useLoaderData<typeof loader>();
 
   return (
     <div>
       <SearchBar defaultValue={search} placeholder="Search..." />
       <div>
-        {/* Temporary content - only search functionality */}
-        <h1>Search Results</h1>
-        {books.map((book) => (
-          <div key={String(book._id)}>
-            <img
-              src={book.coverImage?.url ?? ""}
-              alt={`Cover of ${book.title}`}
-            />
-            <h3>{book.title}</h3>
-            <p>{book.author?.join(", ")}</p>
+        <ToggleTabs
+          tabs={[
+            { label: "Genres", value: "genres" },
+            { label: "Filters", value: "filters" },
+          ]}
+          selected={tab}
+        />
+
+        {tab === "genres" && (
+          <div>
+            <h2>Genres</h2>
+            {/* Genre filter UI goes here */}
           </div>
-        ))}
+        )}
+
+        {tab === "filters" && (
+          <div>
+            <h2>Filters</h2>
+            {/* Additional filter UI goes here */}
+          </div>
+        )}
       </div>
     </div>
   );
