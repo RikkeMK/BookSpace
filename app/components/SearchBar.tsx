@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import { Form, useNavigation, useSubmit } from "react-router";
 
@@ -53,19 +53,21 @@ export default function SearchBar({
 
   return (
     <Form ref={formRef} method="get" action={action}>
-      <input
-        type="text"
-        name={name}
-        value={value}
-        placeholder={placeholder}
-        onChange={handleChange}
-        ref={inputRef}
-      />
-      {isSearching && <span>Searching...</span>}
+      <label htmlFor="search-input">
+        <input
+          type="text"
+          name={name}
+          value={value}
+          placeholder={placeholder}
+          onChange={handleChange}
+          ref={inputRef}
+        />
+        {isSearching && <span>Searching...</span>}
 
-      <button type="submit">
-        <IoSearchOutline size={18} aria-hidden="true" />
-      </button>
+        <button type="submit">
+          <IoSearchOutline size={18} aria-hidden="true" />
+        </button>
+      </label>
     </Form>
   );
 }

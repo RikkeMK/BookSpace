@@ -53,9 +53,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     .map((g) => genreData.find((genre) => genre._id === g))
     .filter(Boolean);
 
-  console.log("sorted:", sorted);
-  console.log("genreData:", genreData);
-
   const tab = url.searchParams.get("tab") ?? "genres";
 
   const books = await Book.find(filter).limit(50).lean();
@@ -70,8 +67,6 @@ export default function Search() {
 
   const isLoading = navigate.state === "loading";
   const showBooks = search || genre;
-
-  console.log("genre:", genre, "search:", search, "showBooks:", showBooks);
 
   return (
     <div className="grid gap-4">
