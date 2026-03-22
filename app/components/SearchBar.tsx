@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import { Form, useNavigate } from "react-router";
+import { Form, useNavigation, useSubmit } from "react-router";
 
 type SearchBarProps = {
   defaultValue?: string;
@@ -15,23 +15,53 @@ export default function SearchBar({
   action = "/search",
   name = "q",
 }: SearchBarProps) {
+  const submit = useSubmit();
   const [value, setValue] = useState(defaultValue);
-  const navigate = useNavigate();
+  const navigation = useNavigation();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const isSearching =
+    navigation.state === "loading" &&
+    navigation.location?.search.includes(`${name}=`);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setValue(defaultValue);
+    if (defaultValue) {
+      inputRef.current?.focus();
+    }
+  }, [defaultValue]);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const newValue = event.target.value;
     setValue(newValue);
-    navigate(`${action}?${name}=${encodeURIComponent(newValue)}`);
+
+    if (formRef.current) {
+      const isFirstSearch = !new URLSearchParams(window.location.search).has(
+        name,
+      );
+      submit(formRef.current, {
+        preventScrollReset: true,
+        replace: !isFirstSearch,
+      });
+    }
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
   }
+
   return (
-    <Form method="get" action={action}>
+    <Form ref={formRef} method="get" action={action}>
       <input
         type="text"
         name={name}
-        defaultValue={defaultValue}
+        value={value}
         placeholder={placeholder}
         onChange={handleChange}
+        ref={inputRef}
       />
+      {isSearching && <span>Searching...</span>}
 
       <button type="submit">
         <IoSearchOutline size={18} aria-hidden="true" />

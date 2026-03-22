@@ -1,10 +1,12 @@
 import Book from "~/db/models/Book";
 import type { Route } from "./+types/search";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigation } from "react-router";
 import SearchBar from "~/components/SearchBar";
 import ToggleTabs from "~/components/ToggleTabs";
 import GenreGrid from "~/components/GenreGrid";
 import { chosenGenres } from "~/components/GenreGrid";
+import BookCard from "~/components/BookCard";
+import BackButton from "~/components/BackButton";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -51,6 +53,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     .map((g) => genreData.find((genre) => genre._id === g))
     .filter(Boolean);
 
+  console.log("sorted:", sorted);
+  console.log("genreData:", genreData);
+
   const tab = url.searchParams.get("tab") ?? "genres";
 
   const books = await Book.find(filter).limit(50).lean();
@@ -61,31 +66,63 @@ export default function Search() {
   const { books, search, genre, tab, genreData } =
     useLoaderData<typeof loader>();
 
+  const navigate = useNavigation();
+
+  const isLoading = navigate.state === "loading";
+  const showBooks = search || genre;
+
+  console.log("genre:", genre, "search:", search, "showBooks:", showBooks);
+
   return (
     <div className="grid gap-4">
-      <SearchBar defaultValue={search} placeholder="Search..." />
-      <div className="grid gap-6">
-        <ToggleTabs
-          tabs={[
-            { label: "Genres", value: "genres" },
-            { label: "Filters", value: "filters" },
-          ]}
-          selected={tab}
-        />
-
-        {tab === "genres" && (
-          <div>
-            <GenreGrid genreData={genreData} selectedGenre={genre} />
+      {showBooks ? (
+        <>
+          <div className="grid grid-cols-2">
+            <BackButton to="/search?tab=genres" />
+            <h1>{genre || "Results"}</h1>
           </div>
-        )}
-
-        {tab === "filters" && (
-          <div>
-            <h2>Filters</h2>
-            {/* Additional filter UI goes here */}
+          {!genre && (
+            <SearchBar defaultValue={search} placeholder="Search..." />
+          )}
+          <div className="grid gap-5">
+            {books.map((book) => (
+              <BookCard
+                key={String(book._id)}
+                _id={String(book._id)}
+                title={book.title}
+                author={book.author}
+                coverImage={book.coverImage}
+              />
+            ))}
           </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <>
+          <SearchBar defaultValue={search} placeholder="Search..." />
+          <div className="grid gap-6">
+            <ToggleTabs
+              tabs={[
+                { label: "Genres", value: "genres" },
+                { label: "Filters", value: "filters" },
+              ]}
+              selected={tab}
+            />
+
+            {tab === "genres" && (
+              <div>
+                <GenreGrid genreData={genreData} selectedGenre={genre} />
+              </div>
+            )}
+
+            {tab === "filters" && (
+              <div>
+                <h2>Filters</h2>
+                {/* Additional filter UI goes here */}
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
