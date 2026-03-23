@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 import { useLoaderData } from "react-router";
-import type { Route } from "./+types/bookDescription";
+import type { Route } from "./+types/bookDetails";
 import BackButton from "~/components/BackButton";
 import Book from "~/db/models/Book";
 import { BsBookmark } from "react-icons/bs";
 import BookStats from "~/components/BookStats";
+import BookDescription from "~/components/BookDescription";
+import { PiBookmarkSimple } from "react-icons/pi";
 
 type BookDetailsProps = {
   _id: string;
@@ -54,13 +56,13 @@ export default function BookDetail() {
 
   return (
     <div>
-      <div className="flex justify-between">
+      <div className="flex justify-between pt-6">
         <BackButton />
         <button
           onClick={(event) => event.preventDefault()}
           aria-label="Save book"
         >
-          <BsBookmark size={24} />
+          <PiBookmarkSimple size={34} />
         </button>
       </div>
       <div className="grid gap-5">
@@ -100,6 +102,7 @@ export default function BookDetail() {
         genres={book.genres}
         pageCount={book.pageCount}
       />
+      <BookDescription description={book.description} />
     </div>
   );
 }
