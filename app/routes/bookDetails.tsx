@@ -1,0 +1,105 @@
+import mongoose from "mongoose";
+import { useLoaderData } from "react-router";
+import type { Route } from "./+types/bookDescription";
+import BackButton from "~/components/BackButton";
+import Book from "~/db/models/Book";
+import { BsBookmark } from "react-icons/bs";
+import BookStats from "~/components/BookStats";
+
+type BookDetailsProps = {
+  _id: string;
+  title: string;
+  author?: string[];
+  genres?: string[];
+  moods?: string[];
+  coverImage?: {
+    url: string;
+  };
+};
+
+export async function loader({ params }: Route.LoaderArgs) {
+  if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    throw new Response("Book not found", { status: 404 });
+  }
+
+  const book = await Book.findById(params.id).lean();
+
+  if (!book) {
+    throw new Response("Book not found", { status: 404 });
+  }
+
+  const booksBySameAuthor = await Book.aggregate([
+    {
+      $match: { _id: { $ne: book._id }, author: { $in: book.author } },
+    },
+    { $sample: { size: 10 } },
+  ]);
+
+  const similarBooks = await Book.aggregate([
+    {
+      $match: { _id: { $ne: book._id }, genres: { $in: book.genres } },
+    },
+    {
+      $match: { _id: { $ne: book._id }, moods: { $in: book.moods } },
+    },
+    { $sample: { size: 10 } },
+  ]);
+
+  return { book, booksBySameAuthor, similarBooks };
+}
+
+export default function BookDetail() {
+  const { book, booksBySameAuthor, similarBooks } =
+    useLoaderData<typeof loader>();
+
+  return (
+    <div>
+      <div className="flex justify-between">
+        <BackButton />
+        <button
+          onClick={(event) => event.preventDefault()}
+          aria-label="Save book"
+        >
+          <BsBookmark size={24} />
+        </button>
+      </div>
+      <div className="grid gap-5">
+        <div className="px-16">
+          <img
+            src={book.coverImage?.url ?? ""}
+            alt={`Cover for ${book.title}`}
+            className="aspect-2/3 w-full rounded-lg"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 items-center">
+          <h1>{book.title}</h1>
+          <p>by {book.author?.join(", ")}</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          {/* Change border color */}
+          <button
+            aria-label="Reading mode"
+            className="border-[1.5px] rounded-lg px-3 py-2"
+          >
+            Reading mode
+          </button>
+          <button
+            aria-label="Join the chat"
+            className="border-[1.5px] rounded-lg px-3 py-2"
+          >
+            Join the chat
+          </button>
+        </div>
+        {/* Change bg-color */}
+        <span className="h-[1.5px] bg-black"></span>
+      </div>
+      <BookStats
+        rating={book.rating}
+        genres={book.genres}
+        pageCount={book.pageCount}
+      />
+    </div>
+  );
+}

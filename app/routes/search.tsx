@@ -56,7 +56,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const tab = url.searchParams.get("tab") ?? "genres";
 
   const books = await Book.find(filter).limit(50).lean();
-  return { books, search, genre, tab, genreData: sorted };
+  return {
+    books: books.map((book) => ({ ...book, _id: book._id.toString() })),
+    search,
+    genre,
+    tab,
+    genreData: sorted,
+  };
 }
 
 export default function Search() {
