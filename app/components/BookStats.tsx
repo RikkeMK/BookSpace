@@ -4,6 +4,7 @@ import { FaTheaterMasks, FaUserSecret } from "react-icons/fa";
 import {
   GiCompass,
   GiInkSwirl,
+  GiScrollQuill,
   GiScrollUnfurled,
   GiSpikedDragonHead,
 } from "react-icons/gi";
@@ -26,10 +27,11 @@ const genreIcons: Record<string, IconType> = {
   Fiction: GiInkSwirl,
   Classics: GiScrollUnfurled,
   Mystery: FaUserSecret,
-  "Science Fiction": RiAliensLine,
+  "Science fiction": RiAliensLine,
   Horror: TbGhost2,
   Adventure: GiCompass,
   "Young Adult": PiStudentFill,
+  "Historical Fiction": GiScrollQuill,
 };
 
 function GenreIcon({ genres }: { genres?: string[] }) {

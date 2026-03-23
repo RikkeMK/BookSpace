@@ -8,7 +8,7 @@ type BookDescriptionProps = {
 
 export default function BookDescription({
   description,
-  previewLength = 90,
+  previewLength = 100,
 }: BookDescriptionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 

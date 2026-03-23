@@ -7,6 +7,7 @@ import { BsBookmark } from "react-icons/bs";
 import BookStats from "~/components/BookStats";
 import BookDescription from "~/components/BookDescription";
 import { PiBookmarkSimple } from "react-icons/pi";
+import BookCarousel from "~/components/BookCarousel";
 
 type BookDetailsProps = {
   _id: string;
@@ -30,14 +31,19 @@ export async function loader({ params }: Route.LoaderArgs) {
     throw new Response("Book not found", { status: 404 });
   }
 
-  const booksBySameAuthor = await Book.aggregate([
+  const booksBySameAuthorRaw = await Book.aggregate([
     {
       $match: { _id: { $ne: book._id }, author: { $in: book.author } },
     },
     { $sample: { size: 10 } },
   ]);
 
-  const similarBooks = await Book.aggregate([
+  const booksBySameAuthor = booksBySameAuthorRaw.map((book) => ({
+    ...book,
+    _id: book._id.toString(),
+  }));
+
+  const similarBooksRaw = await Book.aggregate([
     {
       $match: { _id: { $ne: book._id }, genres: { $in: book.genres } },
     },
@@ -46,6 +52,11 @@ export async function loader({ params }: Route.LoaderArgs) {
     },
     { $sample: { size: 10 } },
   ]);
+
+  const similarBooks = similarBooksRaw.map((book) => ({
+    ...book,
+    _id: book._id.toString(),
+  }));
 
   return { book, booksBySameAuthor, similarBooks };
 }
@@ -103,6 +114,11 @@ export default function BookDetail() {
         pageCount={book.pageCount}
       />
       <BookDescription description={book.description} />
+      <BookCarousel
+        title="Other books by this Author"
+        books={booksBySameAuthor}
+      />
+      <BookCarousel title="Similar books" books={similarBooks} />
     </div>
   );
 }

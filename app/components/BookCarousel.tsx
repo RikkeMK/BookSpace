@@ -1,0 +1,47 @@
+import { Link } from "react-router";
+
+type CarouselBook = {
+  _id: string;
+  title: string;
+  author?: string[];
+  coverImage?: {
+    url?: string | null;
+  } | null;
+};
+
+type BookCarouselProps = {
+  title: string;
+  books: CarouselBook[];
+};
+
+export default function BookCarousel({ title, books }: BookCarouselProps) {
+  if (!books?.length) {
+    return (
+      <div className="grid gap-3 pt-6">
+        <h2>{title}</h2>
+        <p>No books found</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-3 pt-6">
+      <h2>{title}</h2>
+      <div className="flex gap-4 overflow-x-auto snap-x-mandatory">
+        {books.map((book) => (
+          <Link
+            to={`/books/${String(book._id)}`}
+            key={String(book._id)}
+            className="snap-start w-30 sm:w-36 md:w-48 lg:w-52 shrink-0"
+          >
+            <img
+              src={book.coverImage?.url ?? ""}
+              alt={`Cover for ${book.title}`}
+              className="aspect-2/3 rounded-lg w-full object-cover"
+            />
+            <h3>{book.title}</h3>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
