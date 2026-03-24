@@ -3,7 +3,6 @@ import { useLoaderData } from "react-router";
 import type { Route } from "./+types/bookDetails";
 import BackButton from "~/components/BackButton";
 import Book from "~/db/models/Book";
-import { BsBookmark } from "react-icons/bs";
 import BookStats from "~/components/BookStats";
 import BookDescription from "~/components/BookDescription";
 import { PiBookmarkSimple } from "react-icons/pi";
@@ -58,7 +57,11 @@ export async function loader({ params }: Route.LoaderArgs) {
     _id: book._id.toString(),
   }));
 
-  return { book, booksBySameAuthor, similarBooks };
+  return {
+    book: { ...book, _id: book._id.toString() },
+    booksBySameAuthor,
+    similarBooks,
+  };
 }
 
 export default function BookDetail() {
@@ -117,8 +120,13 @@ export default function BookDetail() {
       <BookCarousel
         title="Other books by this Author"
         books={booksBySameAuthor}
+        moreHref={`/books/${String(book._id)}/recommended?type=author`}
       />
-      <BookCarousel title="Similar books" books={similarBooks} />
+      <BookCarousel
+        title="Similar books"
+        books={similarBooks}
+        moreHref={`/books/${String(book._id)}/recommended?type=similar`}
+      />
     </div>
   );
 }
