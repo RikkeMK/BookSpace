@@ -9,6 +9,9 @@ import { PiBookmarkSimple } from "react-icons/pi";
 import BookCarousel from "~/components/BookCarousel";
 import ReviewCard from "~/components/ReviewCard";
 import Review from "~/db/models/Review";
+import { sessionStorage } from "~/db/session.server";
+import { use } from "react";
+import { data } from "react-router";
 
 type BookDetailsProps = {
   _id: string;
@@ -21,7 +24,7 @@ type BookDetailsProps = {
   };
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   if (!mongoose.Types.ObjectId.isValid(params.id)) {
     throw new Response("Book not found", { status: 404 });
   }
@@ -80,18 +83,90 @@ export async function loader({ params }: Route.LoaderArgs) {
       title: review.book?.title ?? book.title,
       coverImage: review.book?.coverImage ?? book.coverImage,
     },
+    userId: review.user?._id ? String(review.user._id) : "",
   }));
+
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+
+  const sessionUser = session.get("user") as { _id: string } | undefined;
+
+  const currentUserId = sessionUser?._id ?? null;
 
   return {
     book: { ...book, _id: book._id.toString() },
     booksBySameAuthor,
     similarBooks,
     reviews,
+    currentUserId,
   };
 }
 
+export async function action({ request, params }: Route.ActionArgs) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const sessionUser = session.get("user") as { _id: string } | undefined;
+
+  if (!sessionUser?._id) {
+    throw new Response("Unauthorized", { status: 401 });
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  const reviewId = formData.get("reviewId");
+
+  if (
+    typeof reviewId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(reviewId)
+  ) {
+    return data({ error: "Invalid review ID" }, { status: 400 });
+  }
+
+  const review = await Review.findById(reviewId).select("user book");
+  if (!review) {
+    throw new Response("Review not found", { status: 404 });
+  }
+
+  if (String(review.user) !== sessionUser._id) {
+    throw new Response("Forbidden", { status: 403 });
+  }
+
+  if (params.id && String(review.book) !== params.id) {
+    return data(
+      { error: "Review does not belong to this book" },
+      { status: 400 },
+    );
+  }
+
+  if (intent === "delete") {
+    await Review.findByIdAndDelete(reviewId);
+    return data({ success: true });
+  }
+
+  if (intent === "edit") {
+    const text = formData.get("text");
+    const ratingRaw = formData.get("rating");
+    const rating = Number(ratingRaw);
+
+    if (
+      typeof text !== "string" ||
+      Number.isNaN(rating) ||
+      rating < 0.5 ||
+      rating > 5
+    ) {
+      return data({ error: "Invalid edit data" }, { status: 400 });
+    }
+    await Review.findByIdAndUpdate(reviewId, { text: text.trim(), rating });
+    return data({ success: true });
+  }
+
+  return data({ error: "Unknown intent" }, { status: 400 });
+}
+
 export default function BookDetail() {
-  const { book, booksBySameAuthor, similarBooks, reviews } =
+  const { book, booksBySameAuthor, similarBooks, reviews, currentUserId } =
     useLoaderData<typeof loader>();
 
   return (
@@ -160,6 +235,7 @@ export default function BookDetail() {
               key={review._id}
               review={review}
               variant="bookDetails"
+              isOwner={currentUserId === review.userId}
             />
           ))
         ) : (

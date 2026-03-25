@@ -1,8 +1,13 @@
+import { useEffect, useRef, useState } from "react";
+import { MdDelete, MdEdit } from "react-icons/md";
 import { PiUserCircleThin } from "react-icons/pi";
 import { TbDots, TbStar, TbStarFilled, TbStarHalfFilled } from "react-icons/tb";
+import { useFetcher } from "react-router";
 
 type ReviewCardProps = {
   review: {
+    _id: string;
+    userId: string;
     rating: number;
     text?: string;
     createdAt: string;
@@ -10,6 +15,7 @@ type ReviewCardProps = {
     book: { title: string; coverImage?: { url: string } };
   };
   variant: "bookDetails" | "profile";
+  isOwner: boolean;
 };
 
 function getOrdinal(day: number) {
@@ -40,7 +46,21 @@ function formatDateWithOrdinal(dateString: string) {
   return `${day}${suffix} ${month}, ${year}`;
 }
 
-export default function ReviewCard({ review, variant }: ReviewCardProps) {
+export default function ReviewCard({
+  review,
+  variant,
+  isOwner,
+}: ReviewCardProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
+  const [editRating, setEditRating] = useState(review.rating);
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const shownRating = hoverRating ?? editRating;
+  const ratingPickerRef = useRef<HTMLDivElement>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const imageUrl =
     variant === "bookDetails"
       ? review.user.profileImage?.url
@@ -48,6 +68,38 @@ export default function ReviewCard({ review, variant }: ReviewCardProps) {
 
   const safeRating = Math.max(0, Math.min(5, Number(review.rating) || 0));
   const roundedToHalf = Math.round(safeRating * 2) / 2;
+
+  const getRatingFromClientX = (clientX: number, rect: DOMRect) => {
+    const relativeX = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const rawRating = (relativeX / rect.width) * 5;
+    const snappedRating = Math.round(rawRating * 2) / 2;
+    return Math.max(0.5, Math.min(5, snappedRating));
+  };
+
+  const updateRatingFromPointer = (
+    clientX: number,
+    commit: boolean = false,
+  ) => {
+    if (!ratingPickerRef.current) return;
+    const newRating = getRatingFromClientX(
+      clientX,
+      ratingPickerRef.current.getBoundingClientRect(),
+    );
+    setHoverRating(newRating);
+    if (commit) {
+      setEditRating(newRating);
+    }
+  };
+
+  const fetcher = useFetcher<{ success: boolean; error?: string }>();
+
+  useEffect(() => {
+    if (fetcher.data?.success) {
+      setEditOpen(false);
+      setMenuOpen(false);
+      setConfirmDelete(false);
+    }
+  }, [fetcher.data]);
 
   const date = formatDateWithOrdinal(review.createdAt);
   return (
@@ -104,9 +156,174 @@ export default function ReviewCard({ review, variant }: ReviewCardProps) {
           </div>
         </div>
 
-        <div className="grid gap-1 items-center justify-items-end">
-          <TbDots size={18} />
-          <p>{date}</p>
+        <div className="flex self-stretch flex-col items-end">
+          {isOwner && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label="Review options"
+                className="cursor-pointer"
+              >
+                <TbDots size={24} />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute top-6 right-0 bg-white border border-black rounded-2xl  w-40">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setEditOpen(true);
+                      setEditRating(review.rating);
+                    }}
+                    className="flex justify-between items-center w-full py-2.5 px-3.5 cursor-pointer"
+                  >
+                    Edit
+                    <MdEdit size={24} />
+                  </button>
+                  <span className="block h-px w-full bg-black"></span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmDelete(true);
+                      setMenuOpen(false);
+                    }}
+                    className="flex justify-between items-center w-full py-2.5 px-3.5 cursor-pointer text-red-600"
+                  >
+                    Delete
+                    <MdDelete size={24} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {isOwner && editOpen && (
+            <div className="fixed inset-0 z-30 grid place-items-center bg-black/30">
+              <fetcher.Form
+                method="post"
+                className="w-[90%] max-w-sm rounded-lg bg-white p-4"
+              >
+                <input type="hidden" name="intent" value="edit" />
+                <input type="hidden" name="reviewId" value={review._id} />
+                <input type="hidden" name="rating" value={editRating} />
+
+                <label htmlFor="rating-picker">Rating: {shownRating}</label>
+                <div className="w-full">
+                  <div
+                    className="inline-flex w-fit"
+                    ref={ratingPickerRef}
+                    onPointerDown={(
+                      event: React.PointerEvent<HTMLDivElement>,
+                    ) => {
+                      setIsDragging(true);
+                      updateRatingFromPointer(event.clientX, true);
+                    }}
+                    onPointerMove={(
+                      event: React.PointerEvent<HTMLDivElement>,
+                    ) => {
+                      updateRatingFromPointer(event.clientX, isDragging);
+                    }}
+                    onPointerUp={() => {
+                      setIsDragging(false);
+                      setHoverRating(null);
+                    }}
+                    onPointerLeave={() => {
+                      if (!isDragging) {
+                        setHoverRating(null);
+                      }
+                    }}
+                  >
+                    {Array.from({ length: 5 }).map((_, index) => {
+                      const starValue = index + 1;
+
+                      if (shownRating >= starValue) {
+                        return (
+                          <TbStarFilled
+                            key={starValue}
+                            size={40}
+                            className="text-black"
+                          />
+                        );
+                      }
+
+                      if (shownRating >= starValue - 0.5) {
+                        return (
+                          <TbStarHalfFilled
+                            key={starValue}
+                            size={40}
+                            className="text-black"
+                          />
+                        );
+                      }
+
+                      return (
+                        <TbStar
+                          key={starValue}
+                          size={40}
+                          className="text-gray-400"
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <label htmlFor="review text">Review:</label>
+                <textarea
+                  name="text"
+                  defaultValue={review.text ?? ""}
+                  className="w-full border rounded px-2 py-1"
+                  rows={6}
+                />
+
+                <div className="mt-3 flex justify-end gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(false)}
+                    className="cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="cursor-pointer">
+                    Save
+                  </button>
+                </div>
+              </fetcher.Form>
+            </div>
+          )}
+
+          {isOwner && confirmDelete && (
+            <div className="fixed inset-0 z-40 grid place-items-center bg-black/30">
+              <div className="w-[90%] max-w-sm rounded-lg bg-white p-4">
+                <h3 className="">Delete review?</h3>
+                <p className="mt-2  ">This action cannot be undone.</p>
+
+                <div className="mt-4 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+
+                  <fetcher.Form method="post">
+                    <input type="hidden" name="intent" value="delete" />
+                    <input type="hidden" name="reviewId" value={review._id} />
+                    <button
+                      type="submit"
+                      className="cursor-pointer text-red-600"
+                    >
+                      Yes, delete
+                    </button>
+                  </fetcher.Form>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <p className="mt-auto">{date}</p>
         </div>
       </div>
       <p>{review.text}</p>
