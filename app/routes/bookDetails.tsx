@@ -7,6 +7,8 @@ import BookStats from "~/components/BookStats";
 import BookDescription from "~/components/BookDescription";
 import { PiBookmarkSimple } from "react-icons/pi";
 import BookCarousel from "~/components/BookCarousel";
+import ReviewCard from "~/components/ReviewCard";
+import Review from "~/db/models/Review";
 
 type BookDetailsProps = {
   _id: string;
@@ -57,15 +59,39 @@ export async function loader({ params }: Route.LoaderArgs) {
     _id: book._id.toString(),
   }));
 
+  const reviewsRaw = await Review.find({ book: book._id })
+    .populate({ path: "user", select: "username profileImage" })
+    .populate({ path: "book", select: "title coverImage" })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const reviews = (reviewsRaw as any[]).map((review) => ({
+    _id: String(review._id),
+    rating: review.rating,
+    text: review.text,
+    createdAt: review.createdAt?.toISOString() ?? new Date().toISOString(),
+    user: {
+      username: review.user?.username ?? "Unknown user",
+      profileImage: review.user?.profileImage
+        ? { url: review.user.profileImage.url }
+        : undefined,
+    },
+    book: {
+      title: review.book?.title ?? book.title,
+      coverImage: review.book?.coverImage ?? book.coverImage,
+    },
+  }));
+
   return {
     book: { ...book, _id: book._id.toString() },
     booksBySameAuthor,
     similarBooks,
+    reviews,
   };
 }
 
 export default function BookDetail() {
-  const { book, booksBySameAuthor, similarBooks } =
+  const { book, booksBySameAuthor, similarBooks, reviews } =
     useLoaderData<typeof loader>();
 
   return (
@@ -127,6 +153,19 @@ export default function BookDetail() {
         books={similarBooks}
         moreHref={`/books/${String(book._id)}/recommended?type=similar`}
       />
+      <div className="grid gap-5 py-6">
+        {reviews.length > 0 ? (
+          reviews.map((review) => (
+            <ReviewCard
+              key={review._id}
+              review={review}
+              variant="bookDetails"
+            />
+          ))
+        ) : (
+          <p>No reviews yet</p>
+        )}
+      </div>
     </div>
   );
 }

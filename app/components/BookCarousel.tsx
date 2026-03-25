@@ -23,14 +23,14 @@ export default function BookCarousel({
 }: BookCarouselProps) {
   if (!books?.length) {
     return (
-      <div className="grid gap-3 pt-6">
+      <div className="grid gap-3 py-5">
         <h2>{title}</h2>
         <p>No books found</p>
       </div>
     );
   }
   return (
-    <div className="grid gap-3 pt-6">
+    <div className="grid gap-3 pt-5">
       <div className="flex justify-between">
         <h2>{title}</h2>
         {moreHref && (
