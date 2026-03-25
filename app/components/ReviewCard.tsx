@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MdDelete, MdEdit } from "react-icons/md";
 import { PiUserCircleThin } from "react-icons/pi";
 import { TbDots, TbStar, TbStarFilled, TbStarHalfFilled } from "react-icons/tb";
+import { VscThumbsdown, VscThumbsup } from "react-icons/vsc";
 import { useFetcher } from "react-router";
 
 type ReviewCardProps = {
@@ -327,6 +328,17 @@ export default function ReviewCard({
         </div>
       </div>
       <p>{review.text}</p>
+      <div className="flex gap-6 pt-2">
+        {/* No functionality implemented yet */}
+        <button className="flex gap-1 items-center">
+          <VscThumbsup size={22} />
+          Helpful
+        </button>
+        <button className="flex gap-1 items-center">
+          <VscThumbsdown size={22} />
+          Not helpful
+        </button>
+      </div>
     </div>
   );
 }
