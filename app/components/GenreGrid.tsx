@@ -21,7 +21,7 @@ export default function GenreGrid({
   selectedGenre,
 }: GenreGridProps) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3  gap-5">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
       {genreData.map((genre) => (
         <Link
           to={`/search?genre=${encodeURIComponent(genre.genre)}&tab=genres`}

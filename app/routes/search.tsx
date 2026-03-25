@@ -56,7 +56,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const tab = url.searchParams.get("tab") ?? "genres";
 
   const books = await Book.find(filter).limit(50).lean();
-  return { books, search, genre, tab, genreData: sorted };
+  return {
+    books: books.map((book) => ({ ...book, _id: book._id.toString() })),
+    search,
+    genre,
+    tab,
+    genreData: sorted,
+  };
 }
 
 export default function Search() {
@@ -72,10 +78,14 @@ export default function Search() {
     <div className="grid gap-4">
       {showBooks ? (
         <>
-          <div className="grid grid-cols-2">
+          <div className="grid grid-cols-3 items-center pt-6">
             <BackButton to="/search?tab=genres" />
-            <h1>{genre || "Results"}</h1>
+            <h1 className="justify-self-center">{genre || "Results"}</h1>
           </div>
+          {genre && (
+            <span className="block h-[0.5px] bg-black opacity-10"></span>
+          )}
+
           {!genre && (
             <SearchBar defaultValue={search} placeholder="Search..." />
           )}

@@ -1,4 +1,4 @@
-import { HiChevronLeft } from "react-icons/hi";
+import { BsChevronLeft } from "react-icons/bs";
 import { Link } from "react-router";
 
 type BackButtonProps = {
@@ -8,7 +8,7 @@ type BackButtonProps = {
 export default function BackButton({ to }: BackButtonProps) {
   return (
     <Link to={to}>
-      <HiChevronLeft size={40} />
+      <BsChevronLeft size={34} />
     </Link>
   );
 }
