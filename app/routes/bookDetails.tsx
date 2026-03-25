@@ -9,9 +9,11 @@ import { PiBookmarkSimple } from "react-icons/pi";
 import BookCarousel from "~/components/BookCarousel";
 import ReviewCard from "~/components/ReviewCard";
 import Review from "~/db/models/Review";
+import User from "~/db/models/User";
 import { sessionStorage } from "~/db/session.server";
 import { use } from "react";
 import { data } from "react-router";
+import { ReviewForm } from "~/components/ReviewForm";
 
 type BookDetailsProps = {
   _id: string;
@@ -93,6 +95,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const sessionUser = session.get("user") as { _id: string } | undefined;
 
   const currentUserId = sessionUser?._id ?? null;
+  const currentUser = currentUserId
+    ? await User.findById(currentUserId).select("profileImage").lean()
+    : null;
+  const currentUserProfileImageUrl = (
+    currentUser as { profileImage?: { url?: string } } | null
+  )?.profileImage?.url;
 
   return {
     book: { ...book, _id: book._id.toString() },
@@ -100,6 +108,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     similarBooks,
     reviews,
     currentUserId,
+    currentUserProfileImageUrl,
   };
 }
 
@@ -115,6 +124,39 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("intent");
+
+  if (intent === "create") {
+    if (!params.id || !mongoose.Types.ObjectId.isValid(params.id)) {
+      return data({ error: "Invalid book ID" }, { status: 400 });
+    }
+
+    const text = formData.get("text") as string;
+    const rating = Number(formData.get("rating"));
+
+    if (!rating || rating < 0.5 || rating > 5) {
+      return data({ error: "Rating is required" }, { status: 400 });
+    }
+
+    try {
+      await Review.create({
+        user: sessionUser._id,
+        book: params.id,
+        rating,
+        text: text?.trim(),
+      });
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        return data(
+          { error: "You have already reviewed this book" },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
+
+    return data({ success: true });
+  }
+
   const reviewId = formData.get("reviewId");
 
   if (
@@ -166,13 +208,23 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function BookDetail() {
-  const { book, booksBySameAuthor, similarBooks, reviews, currentUserId } =
-    useLoaderData<typeof loader>();
+  const {
+    book,
+    booksBySameAuthor,
+    similarBooks,
+    reviews,
+    currentUserId,
+    currentUserProfileImageUrl,
+  } = useLoaderData<typeof loader>();
+
+  const hasUserReviewed =
+    !!currentUserId &&
+    reviews.some((review) => review.userId === currentUserId);
 
   return (
     <div>
       <div className="flex justify-between pt-6">
-        <BackButton />
+        <BackButton to="/" />
         <button
           onClick={(event) => event.preventDefault()}
           aria-label="Save book"
@@ -229,6 +281,10 @@ export default function BookDetail() {
         moreHref={`/books/${String(book._id)}/recommended?type=similar`}
       />
       <div className="grid gap-5 py-6">
+        <ReviewForm
+          profileImageUrl={currentUserProfileImageUrl}
+          hasReviewed={hasUserReviewed}
+        />
         {reviews.length > 0 ? (
           reviews.map((review) => (
             <ReviewCard

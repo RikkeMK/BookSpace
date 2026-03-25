@@ -212,7 +212,7 @@ export default function ReviewCard({
                 <label htmlFor="rating-picker">Rating: {shownRating}</label>
                 <div className="w-full">
                   <div
-                    className="inline-flex w-fit"
+                    className="inline-flex w-fit gap-1"
                     ref={ratingPickerRef}
                     onPointerDown={(
                       event: React.PointerEvent<HTMLDivElement>,
