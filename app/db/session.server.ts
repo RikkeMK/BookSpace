@@ -1,4 +1,17 @@
-import { createCookieSessionStorage } from "react-router";
+import { createCookieSessionStorage, redirect } from "react-router";
+
+export async function requireUser(request: Request) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const user = session.get("user") as { _id: string } | undefined;
+
+  if (!user?._id) {
+    throw redirect("/welcome");
+  }
+
+  return user;
+}
 
 const cookieSecret = process.env.COOKIE_SECRET;
 

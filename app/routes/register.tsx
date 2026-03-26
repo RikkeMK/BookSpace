@@ -47,7 +47,7 @@ export async function action({ request }: Route.ActionArgs) {
       request.headers.get("cookie"),
     );
     session.set("user", { _id: user._id.toString() });
-    return redirect("/", {
+    return redirect("/welcome", {
       headers: { "Set-Cookie": await sessionStorage.commitSession(session) },
     });
   } catch (error) {
