@@ -7,6 +7,7 @@ import GenreGrid from "~/components/GenreGrid";
 import { chosenGenres } from "~/components/GenreGrid";
 import BookCard from "~/components/BookCard";
 import BackButton from "~/components/BackButton";
+import FilterPanel from "~/components/FilterPanel";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -174,7 +175,10 @@ export default function Search() {
             {tab === "filters" && (
               <div>
                 <h2>Filters</h2>
-                {/* Additional filter UI goes here */}
+                <FilterPanel
+                  onSave={(filters) => console.log(filters)}
+                  onClear={() => console.log("cleared")}
+                />
               </div>
             )}
           </div>
