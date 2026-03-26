@@ -55,24 +55,74 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const tab = url.searchParams.get("tab") ?? "genres";
 
-  const books = await Book.find(filter).limit(50).lean();
+  const rawCollection = url.searchParams.get("collection") || "";
+  const collection = rawCollection.trim();
+
+  let booksQuery;
+
+  if (collection) {
+    switch (collection) {
+      case "currently-reading":
+        booksQuery = Book.find({ ratingsCount: { $gte: 20 } }).sort({
+          updatedAt: -1,
+        });
+        break;
+      case "recommended":
+        booksQuery = Book.find({ rating: { $gte: 4.2 } }).sort({
+          ratingsCount: -1,
+        });
+        break;
+      case "popular":
+        booksQuery = Book.find().sort({ ratingsCount: -1 });
+        break;
+      case "short-escapes":
+        booksQuery = Book.find({ pageCount: { $lte: 250 } }).sort({
+          rating: -1,
+          ratingsCount: -1,
+        });
+        break;
+      case "top10":
+        booksQuery = Book.find()
+          .sort({ rating: -1, ratingsCount: -1 })
+          .limit(10);
+        break;
+      default:
+        booksQuery = Book.find(filter);
+        break;
+    }
+  } else {
+    booksQuery = Book.find(filter);
+  }
+
+  const books = await booksQuery.limit(50).lean();
+
+  const collectionTitleMap: Record<string, string> = {
+    "currently-reading": "Currently Reading",
+    recommended: "Recommended",
+    popular: "Popular",
+    "short-escapes": "Short Escapes",
+    top10: "Top-10 February",
+  };
+
   return {
     books: books.map((book) => ({ ...book, _id: book._id.toString() })),
     search,
     genre,
     tab,
     genreData: sorted,
+    collection,
+    collectionTitle: collectionTitleMap[collection] ?? "",
   };
 }
 
 export default function Search() {
-  const { books, search, genre, tab, genreData } =
+  const { books, search, genre, tab, genreData, collection, collectionTitle } =
     useLoaderData<typeof loader>();
 
   const navigate = useNavigation();
 
   const isLoading = navigate.state === "loading";
-  const showBooks = search || genre;
+  const showBooks = search || genre || collection;
 
   return (
     <div className="grid gap-4">
@@ -80,13 +130,15 @@ export default function Search() {
         <>
           <div className="grid grid-cols-3 items-center pt-6">
             <BackButton to="/search?tab=genres" />
-            <h1 className="justify-self-center">{genre || "Results"}</h1>
+            <h1 className="justify-self-center">
+              {genre || collectionTitle || "Results"}
+            </h1>
           </div>
           {genre && (
             <span className="block h-[0.5px] bg-black opacity-10"></span>
           )}
 
-          {!genre && (
+          {!genre && !collection && (
             <SearchBar defaultValue={search} placeholder="Search..." />
           )}
           <div className="grid gap-5">
