@@ -66,7 +66,6 @@ export default function SearchBar({
           ref={inputRef}
           className="w-full h-10"
         />
-        {isSearching && <span>Searching...</span>}
 
         <IoSearchOutline
           size={18}
