@@ -53,7 +53,10 @@ export default function SearchBar({
 
   return (
     <Form ref={formRef} method="get" action={action}>
-      <label htmlFor="search-input">
+      <label
+        htmlFor="search-input"
+        className="flex items-center relative w-full"
+      >
         <input
           type="text"
           name={name}
@@ -61,12 +64,15 @@ export default function SearchBar({
           placeholder={placeholder}
           onChange={handleChange}
           ref={inputRef}
+          className="w-full h-10"
         />
         {isSearching && <span>Searching...</span>}
 
-        <button type="submit">
-          <IoSearchOutline size={18} aria-hidden="true" />
-        </button>
+        <IoSearchOutline
+          size={18}
+          aria-hidden="true"
+          className="absolute right-3"
+        />
       </label>
     </Form>
   );
