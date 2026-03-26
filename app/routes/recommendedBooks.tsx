@@ -4,6 +4,8 @@ import { useLoaderData } from "react-router";
 import BackButton from "~/components/BackButton";
 import BookCard from "~/components/BookCard";
 import mongoose from "mongoose";
+import UserBook from "~/db/models/UserBook";
+import { sessionStorage } from "~/db/session.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -44,12 +46,33 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     _id: book._id.toString(),
   }));
 
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const sessionUser = session.get("user") as { _id: string } | undefined;
+
+  const savedBooksRaw = sessionUser?._id
+    ? await UserBook.find({
+        user: sessionUser._id,
+        book: { $in: recommendedBooks.map((item) => item._id) },
+      })
+        .select("book")
+        .lean()
+    : [];
+
+  const savedBookIds = new Set(
+    savedBooksRaw.map((entry) => String((entry as { book: unknown }).book)),
+  );
+
   return {
     book: {
       ...book,
       _id: book._id.toString(),
     },
-    recommendedBooks,
+    recommendedBooks: recommendedBooks.map((item) => ({
+      ...item,
+      isSaved: savedBookIds.has(item._id),
+    })),
     type,
   };
 }
@@ -66,10 +89,10 @@ export default function RecommendedBooks() {
         <div className="absolute">
           <BackButton to={`/books/${book._id}`} />
         </div>
-        <h1 className="text-center px-12">{title}</h1>
+        <h1 className="text-center px-12 font-display text-xl">{title}</h1>
       </div>
 
-      <span className="block h-[0.5px] bg-black opacity-10"></span>
+      <span className="block h-[0.5px] bg-primary-brown opacity-10"></span>
 
       <div className="grid gap-5 pt-4">
         {recommendedBooks.map((book) => (
@@ -78,6 +101,7 @@ export default function RecommendedBooks() {
             _id={book._id}
             title={book.title}
             author={book.author}
+            isSaved={book.isSaved}
             coverImage={book.coverImage}
           />
         ))}

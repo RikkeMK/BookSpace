@@ -24,7 +24,7 @@ export default function BookDescription({
       className="cursor-pointer grid gap-1"
     >
       <div className="flex justify-between w-full">
-        <h2>Description</h2>
+        <h2 className="font-sans text-md font-semibold">Description</h2>
         {fullPreview &&
           (isExpanded ? (
             <BsChevronUp size={18} />
@@ -32,7 +32,9 @@ export default function BookDescription({
             <BsChevronDown size={18} />
           ))}
       </div>
-      <p>{isExpanded ? description : preview}</p>
+      <p className="font-sans text-sm leading-6">
+        {isExpanded ? description : preview}
+      </p>
     </div>
   );
 }

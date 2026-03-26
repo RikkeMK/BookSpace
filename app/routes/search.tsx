@@ -8,6 +8,8 @@ import { chosenGenres } from "~/components/GenreGrid";
 import BookCard from "~/components/BookCard";
 import BackButton from "~/components/BackButton";
 import FilterPanel from "~/components/FilterPanel";
+import UserBook from "~/db/models/UserBook";
+import { sessionStorage } from "~/db/session.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -97,6 +99,24 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const books = await booksQuery.limit(50).lean();
 
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const sessionUser = session.get("user") as { _id: string } | undefined;
+
+  const savedBooksRaw = sessionUser?._id
+    ? await UserBook.find({
+        user: sessionUser._id,
+        book: { $in: books.map((book) => book._id) },
+      })
+        .select("book")
+        .lean()
+    : [];
+
+  const savedBookIds = new Set(
+    savedBooksRaw.map((entry) => String((entry as { book: unknown }).book)),
+  );
+
   const collectionTitleMap: Record<string, string> = {
     "currently-reading": "Currently Reading",
     recommended: "Recommended",
@@ -106,7 +126,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 
   return {
-    books: books.map((book) => ({ ...book, _id: book._id.toString() })),
+    books: books.map((book) => ({
+      ...book,
+      _id: book._id.toString(),
+      isSaved: savedBookIds.has(String(book._id)),
+    })),
     search,
     genre,
     tab,
@@ -126,17 +150,17 @@ export default function Search() {
   const showBooks = search || genre || collection;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 py-5">
       {showBooks ? (
         <>
-          <div className="grid grid-cols-3 items-center pt-6">
+          <div className="grid grid-cols-3 items-center ">
             <BackButton to="/search?tab=genres" />
-            <h1 className="justify-self-center">
+            <h1 className="justify-self-center font-sans font-semibold">
               {genre || collectionTitle || "Results"}
             </h1>
           </div>
           {genre && (
-            <span className="block h-[0.5px] bg-black opacity-10"></span>
+            <span className="block h-[0.5px] bg-primary-brown opacity-10"></span>
           )}
 
           {!genre && !collection && (
@@ -149,6 +173,7 @@ export default function Search() {
                 _id={String(book._id)}
                 title={book.title}
                 author={book.author}
+                isSaved={book.isSaved}
                 coverImage={book.coverImage}
               />
             ))}

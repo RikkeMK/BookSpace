@@ -25,7 +25,7 @@ export default function Dropdown({ options, value, onChange }: DropdownProps) {
         )}
       </button>
       {isOpen && (
-        <div className="absolute w-full bg-gray-200">
+        <div className="absolute w-full bg-white">
           {options.map((option) => (
             <button
               key={option}

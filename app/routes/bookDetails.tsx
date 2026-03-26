@@ -1,18 +1,18 @@
 import mongoose from "mongoose";
-import { useLoaderData } from "react-router";
+import { useEffect, useState } from "react";
+import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
+import { data, useFetcher, useLoaderData } from "react-router";
 import type { Route } from "./+types/bookDetails";
 import BackButton from "~/components/BackButton";
 import Book from "~/db/models/Book";
 import BookStats from "~/components/BookStats";
 import BookDescription from "~/components/BookDescription";
-import { PiBookmarkSimple } from "react-icons/pi";
 import BookCarousel from "~/components/BookCarousel";
 import ReviewCard from "~/components/ReviewCard";
 import Review from "~/db/models/Review";
+import UserBook from "~/db/models/UserBook";
 import User from "~/db/models/User";
 import { sessionStorage } from "~/db/session.server";
-import { use } from "react";
-import { data } from "react-router";
 import { ReviewForm } from "~/components/ReviewForm";
 
 type BookDetailsProps = {
@@ -98,6 +98,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const currentUser = currentUserId
     ? await User.findById(currentUserId).select("profileImage").lean()
     : null;
+
+  const savedEntry = currentUserId
+    ? await UserBook.findOne({ user: currentUserId, book: book._id })
+        .select("_id")
+        .lean()
+    : null;
+
   const currentUserProfileImageUrl = (
     currentUser as { profileImage?: { url?: string } } | null
   )?.profileImage?.url;
@@ -107,6 +114,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     booksBySameAuthor,
     similarBooks,
     reviews,
+    isSaved: !!savedEntry?._id,
     currentUserId,
     currentUserProfileImageUrl,
   };
@@ -124,6 +132,28 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("intent");
+
+  if (intent === "saveBook") {
+    if (!params.id || !mongoose.Types.ObjectId.isValid(params.id)) {
+      return data({ error: "Invalid book ID" }, { status: 400 });
+    }
+
+    const isSavedRaw = formData.get("isSaved");
+    const isSaved = isSavedRaw === "true";
+
+    if (isSaved) {
+      await UserBook.deleteOne({ user: sessionUser._id, book: params.id });
+      return data({ success: true, saved: false });
+    }
+
+    await UserBook.findOneAndUpdate(
+      { user: sessionUser._id, book: params.id },
+      { $setOnInsert: { status: "want to read" } },
+      { upsert: true, new: true },
+    );
+
+    return data({ success: true, saved: true });
+  }
 
   if (intent === "create") {
     if (!params.id || !mongoose.Types.ObjectId.isValid(params.id)) {
@@ -213,9 +243,26 @@ export default function BookDetail() {
     booksBySameAuthor,
     similarBooks,
     reviews,
+    isSaved: initiallySaved,
     currentUserId,
     currentUserProfileImageUrl,
   } = useLoaderData<typeof loader>();
+
+  const fetcher = useFetcher<{ success?: boolean; saved?: boolean }>();
+  const [isSaved, setIsSaved] = useState(initiallySaved);
+
+  useEffect(() => {
+    setIsSaved(initiallySaved);
+  }, [initiallySaved]);
+
+  useEffect(() => {
+    if (fetcher.data?.success && typeof fetcher.data.saved === "boolean") {
+      setIsSaved(fetcher.data.saved);
+    }
+  }, [fetcher.data]);
+
+  const isSubmitting =
+    fetcher.state !== "idle" && fetcher.formData?.get("intent") === "saveBook";
 
   const hasUserReviewed =
     !!currentUserId &&
@@ -225,12 +272,26 @@ export default function BookDetail() {
     <div>
       <div className="flex justify-between pt-6">
         <BackButton to="/" />
-        <button
-          onClick={(event) => event.preventDefault()}
-          aria-label="Save book"
-        >
-          <PiBookmarkSimple size={34} />
-        </button>
+        <fetcher.Form method="post">
+          <input type="hidden" name="intent" value="saveBook" />
+          <input
+            type="hidden"
+            name="isSaved"
+            value={isSaved ? "true" : "false"}
+          />
+          <button
+            type="submit"
+            aria-label="Save book"
+            disabled={isSubmitting}
+            className="cursor-pointer"
+          >
+            {isSaved ? (
+              <BsBookmarkFill size={34} className="text-primary-brown" />
+            ) : (
+              <BsBookmark size={34} className="text-primary-brown" />
+            )}
+          </button>
+        </fetcher.Form>
       </div>
       <div className="grid gap-5">
         <div className="px-16">
@@ -242,27 +303,25 @@ export default function BookDetail() {
         </div>
 
         <div className="flex flex-col gap-2 items-center">
-          <h1>{book.title}</h1>
-          <p>by {book.author?.join(", ")}</p>
+          <h1 className="font-display text-3xl">{book.title}</h1>
+          <p className="font-sans text-md">by {book.author?.join(", ")}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          {/* Change border color */}
           <button
             aria-label="Reading mode"
-            className="border-[1.5px] rounded-lg px-3 py-2"
+            className="border-[1.5px] border-primary-brown rounded-lg px-3 py-2"
           >
             Reading mode
           </button>
           <button
             aria-label="Join the chat"
-            className="border-[1.5px] rounded-lg px-3 py-2"
+            className="border-[1.5px] border-primary-brown rounded-lg px-3 py-2"
           >
             Join the chat
           </button>
         </div>
-        {/* Change bg-color */}
-        <span className="h-[1.5px] bg-black"></span>
+        <span className="h-[1.5px] bg-primary-brown"></span>
       </div>
       <BookStats
         rating={book.rating}
@@ -281,6 +340,7 @@ export default function BookDetail() {
         moreHref={`/books/${String(book._id)}/recommended?type=similar`}
       />
       <div className="grid gap-5 py-6">
+        <h2 className="font-sans text-lg font-semibold">Reviews</h2>
         <ReviewForm
           profileImageUrl={currentUserProfileImageUrl}
           hasReviewed={hasUserReviewed}

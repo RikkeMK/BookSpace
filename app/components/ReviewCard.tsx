@@ -183,7 +183,7 @@ export default function ReviewCard({
                     Edit
                     <MdEdit size={24} />
                   </button>
-                  <span className="block h-px w-full bg-black"></span>
+                  <span className="block h-px w-full bg-primary-brown"></span>
                   <button
                     type="button"
                     onClick={() => {
@@ -201,7 +201,7 @@ export default function ReviewCard({
           )}
 
           {isOwner && editOpen && (
-            <div className="fixed inset-0 z-30 grid place-items-center bg-black/30">
+            <div className="fixed inset-0 z-30 grid place-items-center bg-primary-brown/30">
               <fetcher.Form
                 method="post"
                 className="w-[90%] max-w-sm rounded-lg bg-white p-4"
@@ -274,7 +274,7 @@ export default function ReviewCard({
                 <textarea
                   name="text"
                   defaultValue={review.text ?? ""}
-                  className="w-full border rounded px-2 py-1"
+                  className="w-full border border-primary-brown rounded px-2 py-1 focus:outline-primary-brown"
                   rows={6}
                 />
 
@@ -295,7 +295,7 @@ export default function ReviewCard({
           )}
 
           {isOwner && confirmDelete && (
-            <div className="fixed inset-0 z-40 grid place-items-center bg-black/30">
+            <div className="fixed inset-0 z-40 grid place-items-center bg-primary-brown/30">
               <div className="w-[90%] max-w-sm rounded-lg bg-white p-4">
                 <h3 className="">Delete review?</h3>
                 <p className="mt-2  ">This action cannot be undone.</p>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Link } from "react-router";
 import BackButton from "~/components/BackButton";
 import PrimaryButton from "~/components/PrimaryButton";
+import ProgressBar from "~/components/ProgressBar";
 import SecondaryButton from "~/components/SecondaryButton";
 
 type Slide = {
@@ -15,7 +16,7 @@ type Slide = {
 
 const slides: Slide[] = [
   {
-    title: "Dive in with Book Space, where books meet connection",
+    title: "Dive in with Book Space,\nwhere books meet \nconnection",
     image: "/assets/welcome/slide_1.svg",
     buttonLabel: "Get Started",
     buttonVariant: "primary",
@@ -63,7 +64,7 @@ export default function Welcome() {
   }
 
   return (
-    <div>
+    <div className="min-h-dvh flex flex-col pb-6">
       {!isFirst && (
         <div className="flex justify-between pt-6">
           <button onClick={() => setStep((step) => step - 1)}>
@@ -73,11 +74,13 @@ export default function Welcome() {
         </div>
       )}
 
-      <div>
+      <div className="flex-1">
         <div>
           {isFirst ? (
-            <div>
-              <h1>{slide.title}</h1>
+            <div className="mt-26">
+              <h1 className="font-display text-3xl font-normal mb-22 whitespace-pre-line">
+                {slide.title}
+              </h1>
               <img
                 src={slide.image}
                 alt={slide.title}
@@ -92,21 +95,31 @@ export default function Welcome() {
                 className="justify-self-center"
               />
               <div className="grid gap-4">
-                <h1>{slide.title}</h1>
-                {slide.description && <p>{slide.description}</p>}
+                <h1 className="font-display text-3xl font-normal mb-4 whitespace-pre-line">
+                  {slide.title}
+                </h1>
+                {slide.description && (
+                  <p className="font-sans text-md">{slide.description}</p>
+                )}
               </div>
             </>
           )}
         </div>
       </div>
 
-      {slide.buttonVariant === "primary" ? (
-        <PrimaryButton onClick={handleNext}>{slide.buttonLabel}</PrimaryButton>
-      ) : (
-        <SecondaryButton onClick={handleNext}>
-          {slide.buttonLabel}
-        </SecondaryButton>
-      )}
+      <div className="mt-auto pt-6 pb-8 grid gap-4">
+        {!isFirst && <ProgressBar currentStep={step} totalSteps={3} />}
+
+        {slide.buttonVariant === "primary" ? (
+          <PrimaryButton onClick={handleNext} className="cursor-pointer">
+            {slide.buttonLabel}
+          </PrimaryButton>
+        ) : (
+          <SecondaryButton onClick={handleNext} className="cursor-pointer">
+            {slide.buttonLabel}
+          </SecondaryButton>
+        )}
+      </div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default function PrimaryButton({
     <button
       type={type}
       onClick={onClick}
-      className={`w-full py-3 px-18 bg-black text-white rounded-[10px] ${className}`}
+      className={`w-full py-3 px-18 bg-primary-brown text-white rounded-[10px] ${className}`}
     >
       {children}
     </button>

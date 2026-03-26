@@ -24,7 +24,7 @@ export default function BookCarousel({
   if (!books?.length) {
     return (
       <div className="grid gap-3 py-5">
-        <h2>{title}</h2>
+        <h2 className="font-display text-xl">{title}</h2>
         <p>No books found</p>
       </div>
     );
@@ -32,7 +32,7 @@ export default function BookCarousel({
   return (
     <div className="grid gap-3 pt-5">
       <div className="flex justify-between">
-        <h2>{title}</h2>
+        <h2 className="font-sans text-lg font-semibold">{title}</h2>
         {moreHref && (
           <Link to={moreHref} className="flex items-center">
             More <BsChevronRight size={14} />
@@ -52,7 +52,7 @@ export default function BookCarousel({
               alt={`Cover for ${book.title}`}
               className="aspect-2/3 rounded-lg w-full object-cover"
             />
-            <h3>{book.title}</h3>
+            <h3 className="font-display text-lg mt-1.5">{book.title}</h3>
           </Link>
         ))}
       </div>

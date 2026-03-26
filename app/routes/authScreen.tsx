@@ -57,7 +57,7 @@ export default function AuthScreen() {
           Create an account
         </PrimaryButton>
 
-        <Link to="/" className="w-full grid justify-items-center">
+        <Link to="/search" className="w-full grid justify-items-center">
           <button className="w-43 p-2.5 cursor-pointer">
             Explore the app first
           </button>
