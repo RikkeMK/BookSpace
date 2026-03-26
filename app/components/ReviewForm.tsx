@@ -100,7 +100,7 @@ export function ReviewForm({
           <textarea
             name="text"
             placeholder="Write your review..."
-            className="w-full rounded-xl border p-2 h-10"
+            className="w-full rounded-xl border p-2 h-10 focus:outline-primary-brown"
             disabled={hasReviewed}
           />
 

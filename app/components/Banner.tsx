@@ -34,7 +34,7 @@ export default function Banner({ promotions }: BannerProps) {
 
   return (
     <div>
-      <h1 className="pb-2">Discover</h1>
+      <h1 className="pb-2 font-sans text-lg font-semibold pt-4">Discover</h1>
       <Link to={activePromotion.link}>
         <img src={activePromotion.imageUrl} alt={activePromotion.title} />
       </Link>

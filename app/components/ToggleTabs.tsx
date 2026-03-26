@@ -17,7 +17,7 @@ export default function ToggleTabs({
 
   return (
     <Form method="get" action={action}>
-      <div className="flex bg-blue-500 rounded p-0.5">
+      <div className="flex bg-primary-brown rounded p-0.5">
         {tabs.map((tab) => (
           <button
             key={tab.value}
@@ -26,8 +26,8 @@ export default function ToggleTabs({
             value={tab.value}
             className={`rounded w-full px-2.5 py-0.75 ${
               activeTab === tab.value
-                ? "bg-white text-blue-500"
-                : "bg-transparent"
+                ? "bg-white text-primary-brown"
+                : "bg-transparent text-secondary-white"
             }`}
           >
             {tab.label}

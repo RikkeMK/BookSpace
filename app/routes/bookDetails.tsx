@@ -279,8 +279,17 @@ export default function BookDetail() {
             name="isSaved"
             value={isSaved ? "true" : "false"}
           />
-          <button type="submit" aria-label="Save book" disabled={isSubmitting}>
-            {isSaved ? <BsBookmarkFill size={34} /> : <BsBookmark size={34} />}
+          <button
+            type="submit"
+            aria-label="Save book"
+            disabled={isSubmitting}
+            className="cursor-pointer"
+          >
+            {isSaved ? (
+              <BsBookmarkFill size={34} className="text-primary-brown" />
+            ) : (
+              <BsBookmark size={34} className="text-primary-brown" />
+            )}
           </button>
         </fetcher.Form>
       </div>
@@ -294,27 +303,25 @@ export default function BookDetail() {
         </div>
 
         <div className="flex flex-col gap-2 items-center">
-          <h1>{book.title}</h1>
-          <p>by {book.author?.join(", ")}</p>
+          <h1 className="font-display text-3xl">{book.title}</h1>
+          <p className="font-sans text-md">by {book.author?.join(", ")}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          {/* Change border color */}
           <button
             aria-label="Reading mode"
-            className="border-[1.5px] rounded-lg px-3 py-2"
+            className="border-[1.5px] border-primary-brown rounded-lg px-3 py-2"
           >
             Reading mode
           </button>
           <button
             aria-label="Join the chat"
-            className="border-[1.5px] rounded-lg px-3 py-2"
+            className="border-[1.5px] border-primary-brown rounded-lg px-3 py-2"
           >
             Join the chat
           </button>
         </div>
-        {/* Change bg-color */}
-        <span className="h-[1.5px] bg-black"></span>
+        <span className="h-[1.5px] bg-primary-brown"></span>
       </div>
       <BookStats
         rating={book.rating}
@@ -333,6 +340,7 @@ export default function BookDetail() {
         moreHref={`/books/${String(book._id)}/recommended?type=similar`}
       />
       <div className="grid gap-5 py-6">
+        <h2 className="font-sans text-lg font-semibold">Reviews</h2>
         <ReviewForm
           profileImageUrl={currentUserProfileImageUrl}
           hasReviewed={hasUserReviewed}

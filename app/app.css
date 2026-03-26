@@ -1,18 +1,36 @@
 @import "tailwindcss";
 
 @theme {
+  /* Fonts */
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    "Open Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+
+  --font-display:
+    "Newsreader", "Georgia", Cambria, "Times New Roman", Times, serif;
+
+  /* Colors */
+  --color-primary-blue: #47596f;
+  --color-primary-brown: #48302d;
+  --color-primary-beige: #d8ccbb;
+
+  --color-secondary-white: #f4f2f0;
+  --color-secondary-light-gray: #ededed;
+  --color-secondary-gray: #e1e1e1;
+  --color-secondary-black: #000000;
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  @apply bg-secondary-white dark:bg-gray-950;
 
   overflow-x: hidden;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
   }
+}
+
+svg {
+  color: var(--color-primary-brown) !important;
 }

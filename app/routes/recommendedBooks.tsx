@@ -89,10 +89,10 @@ export default function RecommendedBooks() {
         <div className="absolute">
           <BackButton to={`/books/${book._id}`} />
         </div>
-        <h1 className="text-center px-12">{title}</h1>
+        <h1 className="text-center px-12 font-display text-xl">{title}</h1>
       </div>
 
-      <span className="block h-[0.5px] bg-black opacity-10"></span>
+      <span className="block h-[0.5px] bg-primary-brown opacity-10"></span>
 
       <div className="grid gap-5 pt-4">
         {recommendedBooks.map((book) => (

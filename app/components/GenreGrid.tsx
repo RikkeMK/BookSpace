@@ -39,9 +39,11 @@ export default function GenreGrid({
             ))}
           </div>
           {/* Overlay color has to be changed */}
-          <div className="absolute inset-0 bg-black/66" />
+          <div className="absolute inset-0 bg-primary-brown/66" />
           {/* Text color and font have to be changed */}
-          <p className="absolute bottom-2 left-2 text-white">{genre.genre}</p>
+          <h1 className="absolute bottom-2 left-2 text-secondary-white font-display text-[26px]">
+            {genre.genre}
+          </h1>
         </Link>
       ))}
     </div>

@@ -149,17 +149,17 @@ export default function Search() {
   const showBooks = search || genre || collection;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 py-5">
       {showBooks ? (
         <>
-          <div className="grid grid-cols-3 items-center pt-6">
+          <div className="grid grid-cols-3 items-center ">
             <BackButton to="/search?tab=genres" />
-            <h1 className="justify-self-center">
+            <h1 className="justify-self-center font-sans font-semibold">
               {genre || collectionTitle || "Results"}
             </h1>
           </div>
           {genre && (
-            <span className="block h-[0.5px] bg-black opacity-10"></span>
+            <span className="block h-[0.5px] bg-primary-brown opacity-10"></span>
           )}
 
           {!genre && !collection && (

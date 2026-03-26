@@ -45,11 +45,13 @@ export default function BookCard({
           className="aspect-2/3 w-full rounded-lg"
         />
         <div>
-          <div className="flex justify-between items-start">
-            <h3 className="flex-1 pr-2">{title}</h3>
-          </div>
+          <div className="grid gap-1">
+            <div className="flex justify-between items-start">
+              <h3 className="flex-1 pr-2 font-display text-xl">{title}</h3>
+            </div>
 
-          <p>by {author?.join(", ")}</p>
+            <p className="font-sans text-xs">by {author?.join(", ")}</p>
+          </div>
 
           {/* Rating display */}
 
@@ -67,11 +69,16 @@ export default function BookCard({
           name="isSaved"
           value={isSaved ? "true" : "false"}
         />
-        <button type="submit" aria-label="Save book" disabled={isSubmitting}>
+        <button
+          type="submit"
+          aria-label="Save book"
+          disabled={isSubmitting}
+          className="cursor-pointer "
+        >
           {showFilledBookmark ? (
-            <BsBookmarkFill size={24} />
+            <BsBookmarkFill size={24} className="text-primary-brown" />
           ) : (
-            <BsBookmark size={24} />
+            <BsBookmark size={24} className="text-primary-brown" />
           )}
         </button>
       </fetcher.Form>
