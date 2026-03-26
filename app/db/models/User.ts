@@ -10,6 +10,10 @@ const userSchema = new mongoose.Schema(
       monthly: { type: Number, default: 0 },
       yearly: { type: Number, default: 0 },
     },
+    favoriteGenres: [{ type: String }],
+    favoriteAuthors: [{ type: String }],
+    experienceLevel: String,
+    onboardingCompleted: { type: Boolean },
   },
   { timestamps: true },
 );

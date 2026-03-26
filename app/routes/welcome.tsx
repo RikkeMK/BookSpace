@@ -56,7 +56,7 @@ export default function Welcome() {
 
   function handleNext() {
     if (isLast) {
-      navigate("/onboarding");
+      navigate("/authScreen");
       return;
     }
     setStep((step) => step + 1);
@@ -69,7 +69,7 @@ export default function Welcome() {
           <button onClick={() => setStep((step) => step - 1)}>
             <BackButton to="#" />
           </button>
-          <Link to="/onboarding">Skip</Link>
+          <Link to="/authScreen">Skip</Link>
         </div>
       )}
 

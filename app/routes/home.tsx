@@ -1,10 +1,11 @@
-import { useLoaderData } from "react-router";
+import { Form, useLoaderData } from "react-router";
 import Book from "~/db/models/Book";
 import Promotion from "~/db/models/Promotion";
 import type { Route } from "./+types/home";
 import SearchBar from "~/components/SearchBar";
 import BookCarousel from "~/components/BookCarousel";
 import Banner from "~/components/Banner";
+import { requireUser } from "~/db/session.server";
 
 type CarouselBook = {
   _id: string;
@@ -40,7 +41,9 @@ function toPromotions(rawPromotions: any[]): Promotion[] {
     .filter((promotion) => promotion.imageUrl && promotion.link);
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await requireUser(request);
+
   const [
     currentlyReadingRaw,
     recommendedRaw,
@@ -91,6 +94,9 @@ export default function Home() {
 
   return (
     <div>
+      <Form action="/logout" method="post">
+        <button type="submit">Log out</button>
+      </Form>
       <SearchBar />
       <Banner promotions={promotions} />
       {/* BackButton navigate to /search */}
