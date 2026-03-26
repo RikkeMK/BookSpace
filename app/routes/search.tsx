@@ -7,6 +7,7 @@ import GenreGrid from "~/components/GenreGrid";
 import { chosenGenres } from "~/components/GenreGrid";
 import BookCard from "~/components/BookCard";
 import BackButton from "~/components/BackButton";
+import FilterPanel from "~/components/FilterPanel";
 import UserBook from "~/db/models/UserBook";
 import { sessionStorage } from "~/db/session.server";
 
@@ -199,7 +200,10 @@ export default function Search() {
             {tab === "filters" && (
               <div>
                 <h2>Filters</h2>
-                {/* Additional filter UI goes here */}
+                <FilterPanel
+                  onSave={(filters) => console.log(filters)}
+                  onClear={() => console.log("cleared")}
+                />
               </div>
             )}
           </div>
