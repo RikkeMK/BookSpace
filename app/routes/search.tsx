@@ -7,6 +7,8 @@ import GenreGrid from "~/components/GenreGrid";
 import { chosenGenres } from "~/components/GenreGrid";
 import BookCard from "~/components/BookCard";
 import BackButton from "~/components/BackButton";
+import UserBook from "~/db/models/UserBook";
+import { sessionStorage } from "~/db/session.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -96,6 +98,24 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const books = await booksQuery.limit(50).lean();
 
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const sessionUser = session.get("user") as { _id: string } | undefined;
+
+  const savedBooksRaw = sessionUser?._id
+    ? await UserBook.find({
+        user: sessionUser._id,
+        book: { $in: books.map((book) => book._id) },
+      })
+        .select("book")
+        .lean()
+    : [];
+
+  const savedBookIds = new Set(
+    savedBooksRaw.map((entry) => String((entry as { book: unknown }).book)),
+  );
+
   const collectionTitleMap: Record<string, string> = {
     "currently-reading": "Currently Reading",
     recommended: "Recommended",
@@ -105,7 +125,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 
   return {
-    books: books.map((book) => ({ ...book, _id: book._id.toString() })),
+    books: books.map((book) => ({
+      ...book,
+      _id: book._id.toString(),
+      isSaved: savedBookIds.has(String(book._id)),
+    })),
     search,
     genre,
     tab,
@@ -148,6 +172,7 @@ export default function Search() {
                 _id={String(book._id)}
                 title={book.title}
                 author={book.author}
+                isSaved={book.isSaved}
                 coverImage={book.coverImage}
               />
             ))}
