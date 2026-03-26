@@ -1,10 +1,12 @@
-import { BsBookmark } from "react-icons/bs";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
+import { Link, useFetcher } from "react-router";
 
 type BookCardProps = {
   _id: string;
   title: string;
   author?: string[];
+  isSaved?: boolean;
   coverImage?: {
     url?: string | null;
   } | null;
@@ -14,8 +16,26 @@ export default function BookCard({
   _id,
   title,
   author,
+  isSaved: initialIsSaved = false,
   coverImage,
 }: BookCardProps) {
+  const fetcher = useFetcher<{ success?: boolean; saved?: boolean }>();
+  const [isSaved, setIsSaved] = useState(initialIsSaved);
+
+  useEffect(() => {
+    setIsSaved(initialIsSaved);
+  }, [initialIsSaved]);
+
+  useEffect(() => {
+    if (fetcher.data?.success && typeof fetcher.data.saved === "boolean") {
+      setIsSaved(fetcher.data.saved);
+    }
+  }, [fetcher.data]);
+
+  const isSubmitting =
+    fetcher.state !== "idle" && fetcher.formData?.get("intent") === "saveBook";
+  const showFilledBookmark = isSaved;
+
   return (
     <div className="relative pr-11">
       <Link to={`/books/${_id}`} className="grid grid-cols-2 gap-2.5 ">
@@ -36,13 +56,25 @@ export default function BookCard({
           {/* Reading mode button */}
         </div>
       </Link>
-      <button
-        onClick={(event) => event.preventDefault()}
-        aria-label="Save book"
+      <fetcher.Form
+        method="post"
+        action={`/books/${_id}`}
         className="absolute top-0 right-0"
       >
-        <BsBookmark size={24} />
-      </button>
+        <input type="hidden" name="intent" value="saveBook" />
+        <input
+          type="hidden"
+          name="isSaved"
+          value={isSaved ? "true" : "false"}
+        />
+        <button type="submit" aria-label="Save book" disabled={isSubmitting}>
+          {showFilledBookmark ? (
+            <BsBookmarkFill size={24} />
+          ) : (
+            <BsBookmark size={24} />
+          )}
+        </button>
+      </fetcher.Form>
     </div>
   );
 }
