@@ -1,8 +1,10 @@
 import User from "~/db/models/User";
 import type { Route } from "./+types/register";
-import { data, Form, redirect } from "react-router";
+import { data, Form, redirect, useNavigate } from "react-router";
 import bcrypt from "bcryptjs";
 import { sessionStorage } from "~/db/session.server";
+import BackButton from "~/components/BackButton";
+import PrimaryButton from "~/components/PrimaryButton";
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
@@ -56,43 +58,62 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Register({ actionData }: Route.ComponentProps) {
+  const navigate = useNavigate();
   return (
-    <div>
-      <h1>Welcome, Sign Up to continue</h1>
-      <Form method="post">
-        <div>
-          <label htmlFor="username">Name</label>
+    <div className="min-h-dvh flex flex-col gap-4 py-5">
+      <button>
+        <BackButton to="/authScreen" />
+      </button>
+      <h1 className="font-display text-3xl">
+        Welcome,
+        <br />
+        Sign Up to continue
+      </h1>
+      <Form method="post" className="flex flex-1 flex-col gap-3">
+        <div className="grid">
+          <label htmlFor="username" className="font-sans text-xs">
+            Name
+          </label>
           <input
             id="username"
             type="text"
             name="username"
             placeholder="Username"
             required
+            className="h-14 border rounded-[10px]"
           />
         </div>
-        <div>
-          <label htmlFor="email">Email</label>
+        <div className="grid">
+          <label htmlFor="email" className="font-sans text-xs">
+            Email
+          </label>
           <input
             id="email"
             type="email"
             name="email"
             placeholder="Email"
             required
+            className="h-14 border rounded-[10px]"
           />
         </div>
-        <div>
-          <label htmlFor="password">Password</label>
+        <div className="grid">
+          <label htmlFor="password" className="font-sans text-xs">
+            Password
+          </label>
           <input
             id="password"
             type="password"
             name="password"
             placeholder="Password"
             required
+            className="h-14 border rounded-[10px]"
           />
         </div>
         {actionData?.error && <p>{actionData.error}</p>}
 
-        <button type="submit">Sign Up</button>
+        <PrimaryButton type="submit" className="mt-auto mb-8 cursor-pointer">
+          Sign Up
+        </PrimaryButton>
       </Form>
     </div>
   );

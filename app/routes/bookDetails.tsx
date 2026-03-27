@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { useEffect, useState } from "react";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
-import { data, useFetcher, useLoaderData } from "react-router";
+import { data, redirect, useFetcher, useLoaderData } from "react-router";
 import type { Route } from "./+types/bookDetails";
 import BackButton from "~/components/BackButton";
 import Book from "~/db/models/Book";
@@ -121,17 +121,21 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
   );
   const sessionUser = session.get("user") as { _id: string } | undefined;
 
   if (!sessionUser?._id) {
+    if (intent === "saveBook") {
+      return redirect("/authScreen");
+    }
+
     throw new Response("Unauthorized", { status: 401 });
   }
-
-  const formData = await request.formData();
-  const intent = formData.get("intent");
 
   if (intent === "saveBook") {
     if (!params.id || !mongoose.Types.ObjectId.isValid(params.id)) {
