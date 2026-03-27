@@ -94,9 +94,6 @@ export default function Home() {
 
   return (
     <div>
-      <Form action="/logout" method="post">
-        <button type="submit">Log out</button>
-      </Form>
       <SearchBar />
       <Banner promotions={promotions} />
       {/* BackButton navigate to /search */}
