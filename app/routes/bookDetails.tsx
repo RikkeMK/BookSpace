@@ -307,7 +307,7 @@ export default function BookDetail() {
         </div>
 
         <div className="flex flex-col gap-2 items-center">
-          <h1 className="font-display text-3xl">{book.title}</h1>
+          <h1 className="font-display text-3xl text-center">{book.title}</h1>
           <p className="font-sans text-md">by {book.author?.join(", ")}</p>
         </div>
 
