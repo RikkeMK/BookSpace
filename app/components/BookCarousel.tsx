@@ -52,7 +52,9 @@ export default function BookCarousel({
               alt={`Cover for ${book.title}`}
               className="aspect-2/3 rounded-lg w-full object-cover"
             />
-            <h3 className="font-display text-lg mt-1.5">{book.title}</h3>
+            <h3 className="font-display text-lg mt-1.5 line-clamp-2">
+              {book.title}
+            </h3>
           </Link>
         ))}
       </div>
