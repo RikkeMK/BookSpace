@@ -270,8 +270,8 @@ export default function FilterPanel({ onSave, onClear }: FilterPanelProps) {
         </Accordion>
       </Accordion>
 
-      <div className="fixed inset-x-0 bottom-6 z-20 px-4 py-3 bg-secondary-white">
-        <div className="mx-auto flex gap-4">
+      <div className="px-4 py-3 bg-secondary-white">
+        <div className="grid grid-cols-2 gap-4 fixed left-1/2 -translate-x-1/2 bottom-24 z-20 w-90">
           <button
             type="button"
             onClick={() => onSave(filters)}
