@@ -200,7 +200,6 @@ export default function Search() {
 
             {tab === "filters" && (
               <div>
-                <h2>Filters</h2>
                 <FilterPanel
                   onSave={(filters) => console.log(filters)}
                   onClear={() => console.log("cleared")}
