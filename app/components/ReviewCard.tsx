@@ -108,14 +108,17 @@ export default function ReviewCard({
       <div className="flex justify-between">
         <div className="flex gap-2 items-center">
           {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={
-                variant === "bookDetails"
-                  ? `${review.user.username ?? "User"}'s profile`
-                  : `${review.book.title ?? "Book"} cover`
-              }
-            />
+            <div className="w-12 h-12 rounded-full overflow-hidden shrink-0">
+              <img
+                src={imageUrl}
+                alt={
+                  variant === "bookDetails"
+                    ? `${review.user.username ?? "User"}'s profile`
+                    : `${review.book.title ?? "Book"} cover`
+                }
+                className="w-full h-full object-cover"
+              />
+            </div>
           ) : (
             <div>
               <PiUserCircleThin size={48} />
@@ -127,7 +130,7 @@ export default function ReviewCard({
                 ? review.user.username
                 : review.book.title}
             </h1>
-            {/* Change all star rating colors */}
+
             <div className="flex items-center gap-1">
               {Array.from({ length: 5 }).map((_, index) => {
                 const starValue = index + 1;

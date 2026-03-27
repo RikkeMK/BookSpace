@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema(
     },
     favoriteGenres: [{ type: String }],
     favoriteAuthors: [{ type: String }],
+    profileImage: {
+      url: { type: String },
+    },
     experienceLevel: String,
     onboardingCompleted: { type: Boolean },
   },
