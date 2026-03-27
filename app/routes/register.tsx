@@ -64,7 +64,7 @@ export default function Register({ actionData }: Route.ComponentProps) {
       <button>
         <BackButton to="/authScreen" />
       </button>
-      <h1 className="font-display text-3xl">
+      <h1 className="font-display text-3xl mt-8">
         Welcome,
         <br />
         Sign Up to continue
