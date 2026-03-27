@@ -5,11 +5,13 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
 import connectDb from "./db/database.server";
+import NavBar from "./components/NavBar";
 
 export async function loader() {
   await connectDb();
@@ -48,10 +50,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const hideNavBar =
+    pathname === "/welcome" ||
+    pathname === "/authScreen" ||
+    pathname === "/onboarding" ||
+    pathname === "/login" ||
+    pathname === "/register";
+
   return (
-    <main className="px-4">
-      <Outlet />
-    </main>
+    <>
+      <main className={`px-4 ${hideNavBar ? "" : "pb-20"}`}>
+        <Outlet />
+      </main>
+      {!hideNavBar && <NavBar />}
+    </>
   );
 }
 
