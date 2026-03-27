@@ -101,6 +101,7 @@ export default function RecommendedBooks() {
             _id={book._id}
             title={book.title}
             author={book.author}
+            rating={book.rating ?? undefined}
             isSaved={book.isSaved}
             coverImage={book.coverImage}
           />

@@ -22,7 +22,7 @@ function SliderFilter({ label, name, value, onChange }: SliderFilterProps) {
         max={100}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full"
+        className="w-full accent-primary-brown"
       />
     </div>
   );
@@ -42,7 +42,7 @@ function CheckboxGroup({
   onToggle,
 }: CheckboxGroupProps) {
   return (
-    <div className="grid gap-2 pb-28">
+    <div className="grid gap-2">
       {options.map((option) => (
         <label key={option} className="flex items-center gap-2">
           <input
@@ -51,6 +51,7 @@ function CheckboxGroup({
             value={option}
             checked={selected.includes(option)}
             onChange={() => onToggle(option)}
+            className="accent-primary-brown"
           />
           <span>{option}</span>
         </label>

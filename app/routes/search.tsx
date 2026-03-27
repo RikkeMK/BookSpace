@@ -160,7 +160,7 @@ export default function Search() {
             </h1>
           </div>
           {genre && (
-            <span className="block h-[0.5px] bg-primary-brown opacity-10"></span>
+            <span className="block h-[0.5px] bg-secondary-black/10"></span>
           )}
 
           {!genre && !collection && (
@@ -173,6 +173,7 @@ export default function Search() {
                 _id={String(book._id)}
                 title={book.title}
                 author={book.author}
+                rating={book.rating ?? undefined}
                 isSaved={book.isSaved}
                 coverImage={book.coverImage}
               />

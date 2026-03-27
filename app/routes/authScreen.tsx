@@ -28,7 +28,7 @@ export default function AuthScreen() {
   return (
     <div className="grid gap-9 py-5">
       <Link to="/login" className="justify-self-end">
-        <button className="w-32 border-[1.5px] border-black p-2.5 rounded-[10px] cursor-pointer">
+        <button className="w-32 border-[1.5px] border-primary-brown p-2.5 rounded-[10px] cursor-pointer">
           Log in
         </button>
       </Link>
@@ -46,10 +46,13 @@ export default function AuthScreen() {
       </div>
 
       <div>
-        <h1>Dive in with Book Space, where books meet connection</h1>
+        <h1 className="font-display text-3xl">
+          Dive in with Book Space, where books meet
+          <br /> connection
+        </h1>
       </div>
 
-      <div className="grid gap-3.5">
+      <div className="grid gap-3.5 ">
         <PrimaryButton
           onClick={() => navigate("/register")}
           className="cursor-pointer"
