@@ -153,7 +153,7 @@ export default function Search() {
     <div className="grid gap-4 py-5">
       {showBooks ? (
         <>
-          <div className="grid grid-cols-3 items-center ">
+          <div className="grid grid-cols-3 items-center">
             <BackButton to="/search?tab=genres" />
             <h1 className="justify-self-center font-sans font-semibold">
               {genre || collectionTitle || "Results"}
