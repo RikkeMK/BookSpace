@@ -93,7 +93,7 @@ export default function Home() {
   } = useLoaderData<typeof loader>();
 
   return (
-    <div>
+    <div className="py-5">
       <SearchBar />
       <Banner promotions={promotions} />
       {/* BackButton navigate to /search */}
